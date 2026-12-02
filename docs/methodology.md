@@ -6,11 +6,18 @@ The working source is [`implementation-plan.md`](implementation-plan.md), §30�
 
 | Index | Status | Implementation |
 |---|---|---|
-| Healthcare Need | planned | `scoring.composite.weighted_index` over oriented, normalized indicators |
+| Healthcare Need | v1 spec | `scoring.indicators.NEED_V1`: equal weights, percentile-normalized; excludes health outcomes (§26) and density (§18) |
 | Capacity + Access | v1 | E2SFCA, Gaussian decay, great-circle distance (`features.accessibility`) |
+| Capacity descriptors | v1 | Counts, beds per 10k and concentration ratio (`features.capacity`), descriptive only |
 | Supply Adequacy | planned | |
-| Mismatch | planned | Report a two-dimensional need × supply class alongside any single score |
-| Resilience | v1 | `resilience.disruption` |
+| Mismatch | v1 | Bivariate need × supply tertile class as the primary output; continuous `(need − supply + 100)/2` for ranking (`scoring.mismatch`) |
+| Data quality / confidence | v1 | Completeness weighted by geographic resolution, scaled by rank stability across variants (`scoring.quality`) |
+| Sensitivity | v1 | Leave-one-indicator-out variants and Spearman rank matrix (`scoring.sensitivity`) |
+| Resilience | v1 | `resilience.disruption`; no score where baseline access is near zero |
+
+## Simulator assumptions (v1)
+
+The facility-placement simulator (`api/app/services/simulation.py`) estimates travel time as straight-line distance × 1.3 at 30 km/h, between municipality points. It does not yet count existing facilities as providing coverage. Its outputs are simulated potential improvements, not recommendations.
 
 ## Open methodological issues
 

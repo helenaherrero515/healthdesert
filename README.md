@@ -51,7 +51,20 @@ cd web/nextjs && npm install && npm run dev   # http://localhost:3000
 
 ## Status
 
-The scaffold is in place. Core methods are implemented and tested: PSGC handling, coordinate validation, normalization, composite index with exact contributions, rank stability, E2SFCA accessibility, greedy MCLP, and disruption simulation. Data ingestion, API persistence and the map UI are next. Follow the MVP order in plan §121–123.
+| Area | Implemented |
+|---|---|
+| Ingestion | Data-source registry, versioned file names, PSGC publication loader |
+| Cleaning | NHFR facility normalization, exact and probable duplicate detection |
+| Validation | Coordinate status, point-in-municipality check |
+| Features | Population ratios, facility and bed capacity, nearest (appropriate) facility, E2SFCA |
+| Scoring | Indicator specs, need index, bivariate mismatch class, data quality, confidence, sensitivity analysis |
+| Pipeline | Immutable scoring runs with version manifest (`pipeline.export`) |
+| API | Scores, map layers, compare, facility-placement simulator, all served from the current run |
+| Web | National map with legend and confidence shading, municipality profile page |
+
+Next: download and register real PSGC, NHFR and population data, then publish the first run (plan §121).
+
+The API reads published runs from `RUNS_DIR` (default `data/processed/runs`). Until a run is published, score endpoints return `503`.
 
 ## License
 
