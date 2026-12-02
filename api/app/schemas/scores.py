@@ -3,10 +3,9 @@ from pydantic import BaseModel, Field
 
 class Scores(BaseModel):
     need: float | None = Field(None, ge=0, le=100)
-    capacity: float | None = Field(None, ge=0, le=100)
-    access: float | None = Field(None, ge=0, le=100)
-    supply_adequacy: float | None = Field(None, ge=0, le=100)
+    supply: float | None = Field(None, ge=0, le=100)
     mismatch: float | None = Field(None, ge=0, le=100)
+    mismatch_class: str | None = None
     resilience: float | None = Field(None, ge=0, le=100)
 
 
@@ -16,15 +15,17 @@ class DataQuality(BaseModel):
 
 
 class Versions(BaseModel):
+    run_id: str
     model_version: str
     feature_version: str
     data_version: str
     git_commit: str
+    generated_at: str
 
 
 class MunicipalityScores(BaseModel):
     psgc: str
-    name: str
+    name: str | None
     population: int | None
     scores: Scores
     contributions: dict[str, float] = {}
