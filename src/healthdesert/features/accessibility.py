@@ -27,6 +27,22 @@ def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
     return 6371.0 * 2 * np.arcsin(np.sqrt(a))
 
 
+def nearest(cost: np.ndarray, mask: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Nearest-facility cost and index per demand point.
+
+    mask: (n_supply,) bool selecting eligible facilities, e.g. hospitals only or
+        facilities offering a required service (plan §35: nearest *appropriate* care).
+    Returns (cost, index); cost is inf and index -1 where nothing is eligible.
+    """
+    c = cost if mask is None else np.where(mask[None, :], cost, np.inf)
+    if c.shape[1] == 0:
+        n = c.shape[0]
+        return np.full(n, np.inf), np.full(n, -1)
+    idx = np.argmin(c, axis=1)
+    best = c[np.arange(c.shape[0]), idx]
+    return best, np.where(np.isfinite(best), idx, -1)
+
+
 def gaussian_decay(cost: np.ndarray, catchment: float) -> np.ndarray:
     """Gaussian weight: 1 at cost 0, falling to 0 at the catchment edge, 0 beyond."""
     g = (np.exp(-0.5 * (cost / catchment) ** 2) - np.exp(-0.5)) / (1 - np.exp(-0.5))
