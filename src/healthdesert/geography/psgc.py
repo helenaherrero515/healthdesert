@@ -29,3 +29,25 @@ def is_valid_psgc(code: str | int) -> bool:
 def region_code(psgc: str | int) -> str:
     """Region prefix (first 2 digits) of a 10-digit PSGC."""
     return normalize_psgc(psgc)[:2]
+
+
+# 10-digit PSGC layout: RR PPP MM BBB (region, province, city/municipality, barangay).
+# Levels are taken from PSA's "Geographic Level" column, not inferred from trailing
+# zeros: NCR districts and Manila's sub-municipalities break the zero pattern.
+LEVELS = ("Reg", "Prov", "Dist", "City", "Mun", "SubMun", "SGU", "Bgy")
+LGU_LEVELS = ("City", "Mun", "SGU")  # the primary analytical unit (plan §9)
+
+
+def candidate_parents(psgc: str | int) -> list[str]:
+    """Possible parent codes, nearest first (sub-municipality, city/mun, province, region)."""
+    c = normalize_psgc(psgc)
+    candidates = [c[:7] + "000", c[:5] + "00000", c[:2] + "00000000"]
+    return [p for p in dict.fromkeys(candidates) if p != c]
+
+
+def assign_parents(codes: list[str]) -> dict[str, str | None]:
+    """Map every code to its nearest existing ancestor among ``codes`` (None for regions)."""
+    known = set(codes)
+    return {
+        c: next((p for p in candidate_parents(c) if p in known), None) for c in codes
+    }

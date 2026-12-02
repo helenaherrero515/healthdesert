@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from healthdesert.features.accessibility import e2sfca, gaussian_decay, haversine_km
-from healthdesert.geography.psgc import is_valid_psgc, normalize_psgc
+from healthdesert.geography.psgc import assign_parents, is_valid_psgc, normalize_psgc
 from healthdesert.optimization.mclp import greedy_mclp
 from healthdesert.resilience.disruption import access_after_removal, relative_loss
 from healthdesert.scoring.composite import contributions, rank_stability, weighted_index
@@ -16,6 +16,25 @@ def test_psgc_normalization():
     assert not is_valid_psgc("QC")
     with pytest.raises(ValueError):
         normalize_psgc("12345678901")
+
+
+def test_assign_parents_handles_missing_province_level():
+    codes = [
+        "0100000000",  # region
+        "0102800000",  # province
+        "0102801000",  # municipality
+        "0102801001",  # barangay
+        "1300000000",  # NCR: city directly under region (no province row)
+        "1380600000",  # city
+        "1380601000",  # sub-municipality
+        "1380601001",  # barangay in sub-municipality
+    ]
+    parents = assign_parents(codes)
+    assert parents["0100000000"] is None
+    assert parents["0102801001"] == "0102801000"
+    assert parents["0102801000"] == "0102800000"
+    assert parents["1380600000"] == "1300000000"
+    assert parents["1380601001"] == "1380601000"
 
 
 @pytest.mark.parametrize(
