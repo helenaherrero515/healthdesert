@@ -6,6 +6,8 @@ from api.app.schemas.simulate import (
     PlacementRequest,
     PlacementResult,
 )
+from api.app.services.runs import RunNotFound, current_run
+from api.app.services.simulation import place_facilities
 
 router = APIRouter()
 
@@ -14,8 +16,18 @@ router = APIRouter()
 
 @router.post("/simulate/facility", response_model=PlacementResult)
 def simulate_facility(req: PlacementRequest) -> PlacementResult:
-    # TODO: wire to healthdesert.optimization.mclp.greedy_mclp
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    try:
+        run = current_run()
+    except RunNotFound as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
+    result = place_facilities(
+        run.municipalities,
+        count=req.count,
+        threshold_minutes=req.travel_threshold_minutes,
+        vulnerability_weighted=req.objective == "vulnerable_population",
+        region_psgc=req.region_psgc,
+    )
+    return PlacementResult(**result)
 
 
 @router.post("/simulate/disruption", response_model=DisruptionResult)
