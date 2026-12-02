@@ -32,3 +32,5 @@ out/
 Thumbs.db
 .vscode/
 .idea/
+*.tsbuildinfo
+next-env.d.ts
