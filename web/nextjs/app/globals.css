@@ -1,0 +1,6 @@
+:root { --bg: #fafafa; --fg: #1a1a1a; --muted: #666; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111; --fg: #eee; --muted: #999; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+.disclaimer { color: var(--muted); font-size: 0.875rem; }
